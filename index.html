@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="description" content="Sonney: An interactive digital garden of Manx lucky stones (Clachyn Sonney). Create harmony, gather luck, and experience pure positivity.">
+    <meta name="keywords" content="Sonney, Manx, Lucky, Happiness, Interactive Art, Generative Music, Zen, Clachyn Sonney, Digital Wellbeing">
+    <meta name="author" content="Jojo">
+    <title>SONNEY.IM | The Lucky Garden</title>
+    
+    <!-- Google Font: Comfortaa for rounded, happy aesthetics -->
+    <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@300;700&display=swap" rel="stylesheet">
+
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Comfortaa', cursive;
+            user-select: none;
+            background-color: #fcefe8; /* Fallback */
+        }
+
+        /* Animated Dawn/Dusk Background */
+        #background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, #ff9a9e 0%, #fad0c4 99%, #fad0c4 100%);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            z-index: 0;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        #canvas-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            cursor: crosshair;
+        }
+
+        /* UI Layer */
+        #ui-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 30px;
+            box-sizing: border-box;
+        }
+
+        header {
+            text-align: center;
+            pointer-events: auto;
+        }
+
+        h1 {
+            font-size: 3rem;
+            color: #fff;
+            margin: 0;
+            text-shadow: 0 4px 10px rgba(255, 100, 100, 0.2);
+            letter-spacing: -2px;
+            transition: transform 0.3s;
+            cursor: pointer;
+        }
+        
+        h1:hover {
+            transform: scale(1.05);
+        }
+
+        .subtitle {
+            font-size: 1rem;
+            color: #fff;
+            opacity: 0.9;
+            margin-top: 5px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        #counter {
+            font-weight: 700;
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.9rem;
+            margin-top: 10px;
+        }
+
+        /* Footer Controls */
+        footer {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            pointer-events: auto;
+        }
+
+        .btn {
+            background: rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            color: #fff;
+            padding: 10px 20px;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+        }
+
+        .btn:hover {
+            background: #fff;
+            color: #ff9a9e;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 154, 158, 0.4);
+        }
+
+        /* Start Screen Overlay */
+        #start-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.4);
+            backdrop-filter: blur(20px);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            transition: opacity 0.8s;
+            cursor: pointer;
+        }
+
+        #start-screen h2 {
+            font-size: 4rem;
+            color: #fff;
+            text-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            margin: 0;
+            letter-spacing: -3px;
+        }
+
+        #start-screen p {
+            font-size: 1.2rem;
+            color: #fff;
+            margin-top: 20px;
+        }
+
+        .circle-pulse {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            border: 2px solid #fff;
+            margin-top: 40px;
+            animation: pulse 2s infinite;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(0.9); box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.7); }
+            70% { transform: scale(1.1); box-shadow: 0 0 0 20px rgba(255, 255, 255, 0); }
+            100% { transform: scale(0.9); box-shadow: 0 0 0 0 rgba(255, 255, 255, 0); }
+        }
+
+        /* Modal */
+        #modal-overlay {
+            display: none;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 154, 158, 0.8);
+            backdrop-filter: blur(10px);
+            z-index: 200;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #modal-content {
+            background: #fff;
+            padding: 40px;
+            border-radius: 30px;
+            max-width: 500px;
+            color: #555;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.1);
+            position: relative;
+            text-align: center;
+        }
+
+        #modal-content h3 {
+            color: #ff9a9e;
+            font-size: 2rem;
+            margin-top: 0;
+        }
+
+        #modal-content p {
+            line-height: 1.6;
+        }
+
+        #close-modal {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #aaa;
+        }
+
+    </style>
+</head>
+<body>
+
+<div id="background"></div>
+
+<!-- Start Screen -->
+<div id="start-screen">
+    <h2>sonney</h2>
+    <p>Tap to gather luck</p>
+    <div class="circle-pulse">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg>
+    </div>
+</div>
+
+<!-- Artist Statement Modal -->
+<div id="modal-overlay">
+    <div id="modal-content">
+        <span id="close-modal">&times;</span>
+        <h3>Clachyn Sonney</h3>
+        <p>In Manx folklore, white quartz pebbles found on the shore were known as <strong>Clachyn Sonney</strong> (Lucky Stones). They were kept for protection, prosperity, and joy.</p>
+        <p>This digital garden invites you to collect your own luck. Every touch creates a stone; every collision creates harmony. There are no wrong notes here.</p>
+        <p><em>Laa mie sonney dhyt. (Have a lucky day.)</em></p>
+        <p style="margin-top: 30px; font-size: 0.9rem; color: #999;">a digital toy by <a href="https://unearth.im" target="_blank" style="color:#ff9a9e; text-decoration:none;">unearth.im</a></p>
+    </div>
+</div>
+
+<!-- Main UI -->
+<div id="ui-layer">
+    <header>
+        <h1 id="title-btn">sonney</h1>
+        <div class="subtitle">The Lucky Garden</div>
+        <div id="counter">0 Stones Collected</div>
+    </header>
+    
+    <footer>
+        <div class="btn" id="clear-btn">Release Luck</div>
+        <div class="btn" id="mute-btn">Sound: ON</div>
+    </footer>
+</div>
+
+<div id="canvas-container">
+    <canvas id="artCanvas"></canvas>
+</div>
+
+<script>
+    /**
+     * SONNEY: THE LUCKY GARDEN
+     * Core Mechanics:
+     * 1. Physics: Soft collision circles (Stones)
+     * 2. Interaction: Attraction to mouse (Magnetism)
+     * 3. Audio: Generative Pentatonic Scale (C Major Pentatonic)
+     */
+
+    const canvas = document.getElementById('artCanvas');
+    const ctx = canvas.getContext('2d');
+    const counterEl = document.getElementById('counter');
+    const startScreen = document.getElementById('start-screen');
+    const titleBtn = document.getElementById('title-btn');
+    const modalOverlay = document.getElementById('modal-overlay');
+    const closeModal = document.getElementById('close-modal');
+    const clearBtn = document.getElementById('clear-btn');
+    const muteBtn = document.getElementById('mute-btn');
+
+    // --- CONFIG ---
+    let width, height;
+    let stones = [];
+    let mouseX = -1000;
+    let mouseY = -1000;
+    let isMouseDown = false;
+    let isRunning = false;
+    
+    // --- AUDIO SYSTEM ---
+    let audioCtx;
+    let masterGain;
+    let isMuted = false;
+    
+    // C Major Pentatonic Scale frequencies (Happy/Neutral)
+    // C4, D4, E4, G4, A4, C5, D5, E5
+    const SCALE = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25];
+
+    function initAudio() {
+        if (audioCtx) return;
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContext();
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = 0.3;
+        masterGain.connect(audioCtx.destination);
+    }
+
+    function playChime(intensity) {
+        if (!audioCtx || isMuted) return;
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        
+        // Pick random note from scale
+        const note = SCALE[Math.floor(Math.random() * SCALE.length)];
+        // Slight detune for organic feel
+        const detune = (Math.random() - 0.5) * 10;
+        
+        osc.type = 'sine';
+        osc.frequency.value = note + detune;
+        
+        const now = audioCtx.currentTime;
+        
+        // Envelope: Instant attack, long release (like a bell/stone)
+        gain.gain.setValueAtTime(0, now);
+        gain.gain.linearRampToValueAtTime(Math.min(0.5, intensity), now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 1.5);
+        
+        osc.connect(gain);
+        gain.connect(masterGain);
+        
+        osc.start(now);
+        osc.stop(now + 1.5);
+    }
+
+    // --- PHYSICS ENGINE ---
+    class Stone {
+        constructor(x, y) {
+            this.x = x;
+            this.y = y;
+            this.radius = Math.random() * 15 + 15; // Size 15-30
+            this.vx = (Math.random() - 0.5) * 4;
+            this.vy = (Math.random() - 0.5) * 4;
+            this.friction = 0.96;
+            this.glow = 0;
+            this.hue = Math.random() * 20; // Slight warmth variation
+        }
+
+        update() {
+            // Mouse Attraction (The Magnet of Luck)
+            if (mouseX > 0) {
+                const dx = mouseX - this.x;
+                const dy = mouseY - this.y;
+                const dist = Math.sqrt(dx*dx + dy*dy);
+                
+                // Gentle pull
+                if (dist < 400) {
+                    const force = (400 - dist) / 5000;
+                    this.vx += dx * force;
+                    this.vy += dy * force;
+                }
+            }
+
+            // Apply Velocity
+            this.x += this.vx;
+            this.y += this.vy;
+            
+            // Friction (Drift stop)
+            this.vx *= this.friction;
+            this.vy *= this.friction;
+
+            // Screen Boundaries (Bounce)
+            if (this.x < this.radius) { this.x = this.radius; this.vx *= -0.8; }
+            if (this.x > width - this.radius) { this.x = width - this.radius; this.vx *= -0.8; }
+            if (this.y < this.radius) { this.y = this.radius; this.vy *= -0.8; }
+            if (this.y > height - this.radius) { this.y = height - this.radius; this.vy *= -0.8; }
+
+            // Glow decay
+            if (this.glow > 0) this.glow -= 0.05;
+        }
+
+        draw() {
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+            
+            // Stone Body: White quartz with slight transparency
+            const alpha = 0.8 + (this.glow * 0.2);
+            ctx.fillStyle = `rgba(255, 250, 245, ${alpha})`;
+            ctx.fill();
+
+            // Inner highlight (3D feel)
+            ctx.beginPath();
+            ctx.arc(this.x - this.radius/3, this.y - this.radius/3, this.radius/4, 0, Math.PI*2);
+            ctx.fillStyle = "rgba(255, 255, 255, 0.9)";
+            ctx.fill();
+
+            // Collision Glow (Aura)
+            if (this.glow > 0.1) {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius + (this.glow * 20), 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(255, 200, 150, ${this.glow * 0.3})`;
+                ctx.fill();
+            }
+        }
+    }
+
+    function resolveCollisions() {
+        for (let i = 0; i < stones.length; i++) {
+            for (let j = i + 1; j < stones.length; j++) {
+                const s1 = stones[i];
+                const s2 = stones[j];
+                
+                const dx = s2.x - s1.x;
+                const dy = s2.y - s1.y;
+                const dist = Math.sqrt(dx*dx + dy*dy);
+                const minDist = s1.radius + s2.radius;
+
+                if (dist < minDist) {
+                    // Collision detected
+                    
+                    // 1. Resolve Overlap (push apart)
+                    const angle = Math.atan2(dy, dx);
+                    const overlap = minDist - dist;
+                    const force = overlap / 2;
+                    
+                    const tx = Math.cos(angle) * force;
+                    const ty = Math.sin(angle) * force;
+                    
+                    s1.x -= tx;
+                    s1.y -= ty;
+                    s2.x += tx;
+                    s2.y += ty;
+
+                    // 2. Bounce Physics (Elastic)
+                    const targetX = s1.x + Math.cos(angle) * minDist;
+                    const targetY = s1.y + Math.sin(angle) * minDist;
+                    const ax = (targetX - s2.x) * 0.05;
+                    const ay = (targetY - s2.y) * 0.05;
+                    
+                    s1.vx -= ax;
+                    s1.vy -= ay;
+                    s2.vx += ax;
+                    s2.vy += ay;
+
+                    // 3. Trigger Effects (Audio & Glow)
+                    // Trigger sound only if impact was significant enough
+                    const impact = Math.sqrt(s1.vx*s1.vx + s1.vy*s1.vy) + Math.sqrt(s2.vx*s2.vx + s2.vy*s2.vy);
+                    if (impact > 1.5) {
+                        playChime(Math.min(1, impact/10));
+                        s1.glow = 1;
+                        s2.glow = 1;
+                    }
+                }
+            }
+        }
+    }
+
+    function addStone(x, y) {
+        if (stones.length > 50) return; // Cap performance
+        stones.push(new Stone(x, y));
+        playChime(0.8);
+        counterEl.innerText = `${stones.length} Stones Collected`;
+        
+        // Burst effect logic could go here
+    }
+
+    function loop() {
+        if (!isRunning) {
+            requestAnimationFrame(loop);
+            return;
+        }
+
+        ctx.clearRect(0, 0, width, height);
+
+        stones.forEach(s => s.update());
+        resolveCollisions();
+        stones.forEach(s => s.draw());
+        
+        // Draw Connecting Lines (The "Weaving" of Luck)
+        // Only draw lines between stones that are close
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.3)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (let i = 0; i < stones.length; i++) {
+            for (let j = i + 1; j < stones.length; j++) {
+                const dx = stones[i].x - stones[j].x;
+                const dy = stones[i].y - stones[j].y;
+                const dist = Math.sqrt(dx*dx + dy*dy);
+                if (dist < 100) {
+                    ctx.moveTo(stones[i].x, stones[i].y);
+                    ctx.lineTo(stones[j].x, stones[j].y);
+                }
+            }
+        }
+        ctx.stroke();
+
+        requestAnimationFrame(loop);
+    }
+
+    function resize() {
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = width;
+        canvas.height = height;
+    }
+
+    // --- EVENTS ---
+
+    window.addEventListener('resize', resize);
+    
+    // Interaction
+    window.addEventListener('mousedown', (e) => {
+        isMouseDown = true;
+        addStone(e.clientX, e.clientY);
+        mouseX = e.clientX;
+        mouseY = e.clientY;
+    });
+
+    window.addEventListener('mousemove', (e) => {
+        mouseX = e.clientX;
+        mouseY = e.clientY;
+        if (isMouseDown && Math.random() > 0.9) {
+            // Dragging occasionally spawns dust/particles (not implemented for simplicity, but stone logic handles drag)
+        }
+    });
+
+    window.addEventListener('mouseup', () => {
+        isMouseDown = false;
+        mouseX = -1000; // Release magnet
+    });
+    
+    // Touch support
+    window.addEventListener('touchstart', (e) => {
+        e.preventDefault(); // prevent scroll
+        const t = e.touches[0];
+        addStone(t.clientX, t.clientY);
+        mouseX = t.clientX;
+        mouseY = t.clientY;
+    }, {passive: false});
+
+    window.addEventListener('touchmove', (e) => {
+        e.preventDefault();
+        const t = e.touches[0];
+        mouseX = t.clientX;
+        mouseY = t.clientY;
+    }, {passive: false});
+
+    window.addEventListener('touchend', () => {
+        mouseX = -1000;
+    });
+
+    // UI Buttons
+    startScreen.addEventListener('click', () => {
+        startScreen.style.opacity = 0;
+        setTimeout(() => startScreen.style.display = 'none', 800);
+        initAudio();
+        resize();
+        isRunning = true;
+        
+        // Spawn initial lucky stone
+        addStone(width/2, height/2);
+        loop();
+    });
+
+    titleBtn.addEventListener('click', () => {
+        modalOverlay.style.display = 'flex';
+        isRunning = false;
+    });
+
+    closeModal.addEventListener('click', () => {
+        modalOverlay.style.display = 'none';
+        isRunning = true;
+        loop();
+    });
+
+    clearBtn.addEventListener('click', () => {
+        stones = [];
+        counterEl.innerText = "0 Stones Collected";
+    });
+
+    muteBtn.addEventListener('click', () => {
+        isMuted = !isMuted;
+        muteBtn.innerText = isMuted ? "Sound: OFF" : "Sound: ON";
+    });
+
+</script>
+</body>
+</html>
